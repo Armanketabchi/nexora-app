@@ -393,7 +393,16 @@
         await api("otp", 0, { email: $("email").value.trim() });
         $("hint").textContent = "کد را از ایمیل بردار. اعتبار: ۱۰ دقیقه";
         $("code").focus();
-      } finally {
+        const until = Date.now() + 60000;
+        const tick = () => {
+          const left = Math.ceil((until - Date.now()) / 1000);
+          $("otp").disabled = left > 0;
+          $("otp").textContent = left > 0 ? `ارسال مجدد تا ${left} ثانیه دیگر` : "ارسال کد به ایمیل";
+          if (left > 0) setTimeout(tick, 1000);
+        };
+        tick();
+      } catch (err) {
+        $("hint").textContent = err.message;
         $("otp").disabled = false;
       }
     };
